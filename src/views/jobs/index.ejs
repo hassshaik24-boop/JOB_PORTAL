@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jobs — Job Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-slate-900 border-b border-white/10 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <a href="/jobs" class="text-2xl font-bold text-white">🚀 JobPortal</a>
+    <div class="flex items-center gap-4">
+      <% if (user) { %>
+        <% if (user.role === 'recruiter') { %>
+          <a href="/jobs/dashboard/recruiter" class="text-slate-300 hover:text-white text-sm transition-colors">Dashboard</a>
+          <a href="/application" class="text-slate-300 hover:text-white text-sm transition-colors">Applications</a>
+        <% } else { %>
+          <a href="/jobs/dashboard/candidate" class="text-slate-300 hover:text-white text-sm transition-colors">My Applications</a>
+        <% } %>
+        <span class="text-slate-400 text-sm">👤 <%= user.name %></span>
+        <a href="/auth/logout" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 px-4 py-2 rounded-xl text-sm transition-all">Logout</a>
+      <% } else { %>
+        <a href="/auth/login" class="text-slate-300 hover:text-white text-sm transition-colors">Login</a>
+        <a href="/auth/register" class="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white px-4 py-2 rounded-xl text-sm transition-all">Register</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="bg-gradient-to-br from-slate-900 via-purple-900/30 to-slate-900 py-16 px-6 text-center">
+    <h1 class="text-5xl font-bold text-white mb-4">Find Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">Dream Job</span></h1>
+    <p class="text-slate-400 text-lg mb-10">Thousands of jobs waiting for you</p>
+
+    <!-- Search -->
+    <form action="/jobs" method="GET" class="max-w-4xl mx-auto">
+      <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-4 flex flex-wrap gap-3">
+        <input
+          type="text"
+          name="search"
+          value="<%= search %>"
+          placeholder="🔍 Job title or skill..."
+          class="flex-1 min-w-[200px] bg-white/10 border border-white/20 text-white placeholder-slate-400 rounded-xl px-4 py-3 text-sm outline-none focus:border-purple-400 transition-all"
+        />
+        <input
+          type="text"
+          name="location"
+          value="<%= location %>"
+          placeholder="📍 Location..."
+          class="flex-1 min-w-[150px] bg-white/10 border border-white/20 text-white placeholder-slate-400 rounded-xl px-4 py-3 text-sm outline-none focus:border-purple-400 transition-all"
+        />
+        <select
+          name="jobType"
+          class="bg-white/10 border border-white/20 text-white rounded-xl px-4 py-3 text-sm outline-none focus:border-purple-400 transition-all"
+        >
+          <option value="" class="text-black">All Types</option>
+          <option value="full-time" class="text-black" <%= jobType === 'full-time' ? 'selected' : '' %>>Full Time</option>
+          <option value="part-time" class="text-black" <%= jobType === 'part-time' ? 'selected' : '' %>>Part Time</option>
+          <option value="remote" class="text-black" <%= jobType === 'remote' ? 'selected' : '' %>>Remote</option>
+          <option value="internship" class="text-black" <%= jobType === 'internship' ? 'selected' : '' %>>Internship</option>
+          <option value="contract" class="text-black" <%= jobType === 'contract' ? 'selected' : '' %>>Contract</option>
+        </select>
+        <select
+          name="experience"
+          class="bg-white/10 border border-white/20 text-white rounded-xl px-4 py-3 text-sm outline-none focus:border-purple-400 transition-all"
+        >
+          <option value="" class="text-black">All Experience</option>
+          <option value="fresher" class="text-black" <%= experience === 'fresher' ? 'selected' : '' %>>Fresher</option>
+          <option value="1-2 years" class="text-black" <%= experience === '1-2 years' ? 'selected' : '' %>>1-2 Years</option>
+          <option value="2-5 years" class="text-black" <%= experience === '2-5 years' ? 'selected' : '' %>>2-5 Years</option>
+          <option value="5+ years" class="text-black" <%= experience === '5+ years' ? 'selected' : '' %>>5+ Years</option>
+        </select>
+        <button
+          type="submit"
+          class="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-300 transform hover:scale-[1.02]"
+        >
+          Search
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Jobs List -->
+  <div class="max-w-6xl mx-auto px-6 py-12">
+    <h2 class="text-white text-xl font-semibold mb-6"><%= jobs.length %> Jobs Found</h2>
+
+    <% if (jobs.length === 0) { %>
+      <div class="text-center py-20">
+        <p class="text-slate-400 text-lg">😔 No jobs found — try different filters!</p>
+      </div>
+    <% } %>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% jobs.forEach(job => { %>
+        <a href="/jobs/<%= job._id %>" class="group bg-slate-900 border border-white/10 hover:border-purple-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10 hover:-translate-y-1 block">
+
+          <!-- Company Logo & Name -->
+          <div class="flex items-center gap-3 mb-4">
+            <% if (job.company && job.company.logo) { %>
+              <img src="<%= job.company.logo %>" alt="logo" class="w-12 h-12 rounded-xl object-cover" />
+            <% } else { %>
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center text-white font-bold text-lg">
+                <%= job.company ? job.company.name[0] : 'J' %>
+              </div>
+            <% } %>
+            <div>
+              <p class="text-white font-semibold text-sm"><%= job.company ? job.company.name : 'Company' %></p>
+              <p class="text-slate-400 text-xs"><%= job.company ? job.company.location : '' %></p>
+            </div>
+          </div>
+
+          <!-- Job Title -->
+          <h3 class="text-white font-bold text-lg mb-2 group-hover:text-purple-400 transition-colors"><%= job.title %></h3>
+
+          <!-- Tags -->
+          <div class="flex flex-wrap gap-2 mb-4">
+            <span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-3 py-1 rounded-full text-xs"><%= job.jobType %></span>
+            <span class="bg-blue-500/20 text-blue-300 border border-blue-500/30 px-3 py-1 rounded-full text-xs"><%= job.experience %></span>
+            <span class="bg-slate-700 text-slate-300 px-3 py-1 rounded-full text-xs">📍 <%= job.location %></span>
+          </div>
+
+          <!-- Salary -->
+          <p class="text-green-400 font-semibold text-sm mb-4">
+            💰 ₹<%= job.salary.min %>K — ₹<%= job.salary.max %>K
+          </p>
+
+          <!-- Skills -->
+          <div class="flex flex-wrap gap-1">
+            <% job.skills.slice(0,3).forEach(skill => { %>
+              <span class="bg-white/5 text-slate-400 px-2 py-1 rounded-lg text-xs"><%= skill %></span>
+            <% }) %>
+          </div>
+
+          <!-- Posted -->
+          <p class="text-slate-500 text-xs mt-4">
+            🕒 <%= new Date(job.createdAt).toLocaleDateString() %>
+          </p>
+
+        </a>
+      <% }) %>
+    </div>
+  </div>
+
+</body>
+</html>
